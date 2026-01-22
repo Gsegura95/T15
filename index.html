@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Secure Test</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#0b1220;color:#fff}
+.card{background:#101a2f;padding:20px;margin:20px auto;max-width:900px;border-radius:14px}
+button{padding:10px 14px;border:none;border-radius:10px;font-weight:bold;background:#6ea8ff;cursor:pointer}
+input{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:none}
+.option{margin:6px 0}
+.correct{color:#51cf66;font-weight:bold}
+.wrong{color:#ff6b6b;font-weight:bold}
+h2{margin-top:0}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginBox">
+  <div class="card" style="max-width:360px;text-align:center;">
+    <h2>🔐 Secure Login</h2>
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p id="loginErr" style="display:none;color:#ff6b6b;">❌ Wrong login</p>
+  </div>
+</div>
+
+<!-- TEST SCREEN -->
+<div id="testBox" style="display:none;">
+  <div class="card">
+    <h2>Practice Test</h2>
+    <button onclick="grade()">Submit Test</button>
+    <p id="score"></p>
+  </div>
+  <div id="quiz"></div>
+</div>
+
+<script>
+/* ===== LOGIN (GLOBAL, SIMPLE) ===== */
+function login(){
+  var u=document.getElementById("user").value;
+  var p=document.getElementById("pass").value;
+
+  if(u==="JACK" && p==="@215"){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("testBox").style.display="block";
+    buildQuiz();
+  }else{
+    document.getElementById("loginErr").style.display="block";
+  }
+}
+
+/* ===== QUESTIONS (CORRECT ANSWER FIRST) ===== */
+  const rawQuestions = [
+    {q:"1. What are the levels of conducting preliminary investigations?", a:["Mere encounter, Reasonable suspicion to stop, and probable cause to arrest.","Field interview, traffic stop, interrogation","Observation, report writing, testimony","None"]},
+    {q:"2. What is saturation patrol?", a:["Flooding a designated area to increase the probability of apprehension. (increased Visibility)","Random patrol","Stationary patrol","Reactive patrol"]},
+    {q:"3. What is directed patrol?", a:["Address or target a specific problem. Mission ends when specific goal has been attained.","Routine patrol","Random patrol","Reactive patrol"]},
+    {q:"4. When dealing with officer safety, what are some crucial keys to survival?", a:["Never let your guard down, don't become complacent, and use common sense.","Ignore intuition","Rush situations","Rely only on equipment"]},
+    {q:"5. What is confidence?", a:["Assurance in one's abilities.","Knowledge","Fear","None"]},
+    {q:"6. What is competency?", a:["Having knowledge and the ability to apply that knowledge.","Assurance","Stress","None"]},
+    {q:"7. What mindset color is good for off duty?", a:["Green","Yellow","Red","Blue"]},
+    {q:"8. What is the yellow mindset color?", a:["Operating with caution but mentally prepared for a critical incident.","Relaxed","Out of control","Unaware"]},
+    {q:"9. What is the red mindset color?", a:["Stressed out of control occurs when you're not prepared.","Alert","Relaxed","Aware"]},
+    {q:"10. What's an example of a sound tactic?", a:["Securing your weapon and escorting suspects on non-gun side.","Standing exposed","Ignoring cover","Routine approach"]},
+
+    {q:"11. Should you have a routine patrol?", a:["No, it should be random.","Yes always","Only at night","Only daytime"]},
+    {q:"12. What is sympathetic stress reflex?", a:["Fight or flight","Report writing","Observation","None"]},
+    {q:"13. What is plus one theory?", a:["If you find one weapon assume there is another.","One suspect only","One witness only","None"]},
+    {q:"14. What is the reactionary gap?", a:["At least six feet.","Two feet","Ten feet","One foot"]},
+    {q:"15. What are perception skills?", a:["Methods of improving observation and effectiveness.","Computer checks","Paperwork","Routine patrol"]},
+    {q:"16. How should we describe people?", a:["Top to bottom, detailed to general, special features.","General only","Race only","Clothing only"]},
+    {q:"17. What is the five prong system?", a:["Indicators of armed suspects, pre-assault cues, interrogation, lie detection.","Crime elements","Traffic control","Dispatch"]},
+    {q:"18. Of the three elements of crime which can we take away?", a:["Opportunity","Desire","Ability","Intent"]},
+    {q:"19. What are aspects of aggressive patrol?", a:["High visibility, random patrol, stop and talk.","Only responding to calls","Parking only","Stationary patrol"]},
+    {q:"20. What are the 3 elements of crime?", a:["Desire, ability, and opportunity","Motive, means, intent","Crime, suspect, victim","None"]},
+
+    {q:"21. What is CLEAN?", a:["Commonwealth Law Enforcement Assistance Network system.","Federal database","CAD","NCIC"]},
+    {q:"22. What info can CLEAN give us for vehicles?", a:["Registration and stolen status.","Insurance","Owner history","Inspection"]},
+    {q:"23. What info can CLEAN give us for licenses?", a:["Expiration, restrictions, suspension/revocation.","Only address","Only DOB","Only photo"]},
+    {q:"24. What other info can CLEAN give?", a:["Wanted persons, stolen property, missing persons, criminal history, gun file.","Traffic tickets","Court dates","Dispatch logs"]},
+    {q:"25. Examples of ID for record checks?", a:["Driver’s license, non-driver ID, passport.","Credit card","School ID only","None"]},
+    {q:"26. Necessary info for record checks?", a:["Name, DOB, age, race, sex, SSN, addresses.","Only name","Only plate","Only phone"]},
+    {q:"27. Two types of crimes we respond to?", a:["Crime in progress and reports of crime.","Felony only","Misdemeanor only","Traffic only"]},
+    {q:"28. What is NOT tactical vehicle placement?", a:["Parking visible from suspect location.","Parking away quietly","Planning approach","Using lighting"]},
+    {q:"29. Before initiating an investigation?", a:["Establish RS/PC, advise dispatch, activate lights if needed.","Rush in","Ignore dispatch","Wait only"]},
+    {q:"30. Immediate patrol investigations include?", a:["Unusual sounds, odors, suspicious packages, persons.","Routine patrol","Paperwork","Radio checks"]},
+
+    {q:"31. Should you tackle while chasing?", a:["No, push instead.","Yes always","Only with approval","Never chase"]},
+    {q:"32. When request civilian assistance?", a:["Outnumbered crowds, disadvantaged physically, deadly force.","Routine stop","Paperwork","Dispatch calls"]},
+    {q:"33. Can security checks be outside?", a:["Yes or inside.","No","Only outside","Only inside"]},
+    {q:"34. What must you do for security checks?", a:["Exit vehicle, park away, plan approach, avoid shadows.","Stay in car","Park visible","Rush"]},
+    {q:"35. Vehicle positioning for stops?", a:["2–3 ft left, wheels right, 25–30 ft back, lights on.","Parallel","Nose-to-nose","Close"]},
+    {q:"36. What to tell dispatch during stop?", a:["Unit, location, vehicle description, occupants.","Only plate","Only location","Nothing"]},
+    {q:"37. Rear passenger stop position?", a:["Rear pillar, not past rear passenger.","Driver window","Front fender","Behind car"]},
+    {q:"38. Who should be talking?", a:["The driver","Passengers","Officer","Everyone"]},
+    {q:"39. What ask during stop?", a:["License, registration, insurance.","Only license","Only registration","Nothing"]},
+    {q:"40. Main causes of bomb threats?", a:["Race, religion, labor troubles, personal hate.","Traffic","Noise","Parking"]},
+
+    {q:"41. Liability for killing attacking dog?", a:["There is no liability.","Always civil","Always criminal","Depends"]},
+    {q:"42. Two roles in search and rescue?", a:["Protect safety and security of community.","Write reports","Traffic control","Dispatch"]},
+    {q:"43. Environmental hazards for stops?", a:["Location and traffic conditions.","Vehicle color","Driver mood","Time only"]},
+    {q:"44. Three vehicle stop focus terms?", a:["Problem area, area of responsibility, focus point.","Crime elements","Dispatch terms","Zones"]},
+    {q:"45. Security check abnormal finding?", a:["Call assistance, contain, wait.","Enter alone","Ignore","Chase"]},
+    {q:"46. Two vehicle categories?", a:["Unattended and abandoned.","Registered","Commercial","Stolen"]},
+    {q:"47. Record check systems?", a:["CLEAN, PCIC, NCIC","CAD","MDT","RMS"]},
+    {q:"48. Stakeouts target?", a:["Specific area or person.","Random patrol","Traffic stops","Dispatch"]},
+    {q:"49. Patrol readiness is?", a:["Condition and ability to perform patrol.","Confidence","Awareness","None"]},
+    {q:"50. Confidence vs competence?", a:["Confidence = assurance; Competence = knowledge + application.","Same thing","Opposites","None"]},
+
+    {q:"51. Run vehicle registration prior to stop?", a:["Yes.","No","Only after","Never"]},
+    {q:"52. Three risk assessments in stops?", a:["Behavior, vehicle type, environmental hazards.","Crime elements","Zones","Dispatch"]},
+    {q:"53. Hostile area location is what hazard?", a:["Environmental hazard.","Focus point","Gap","Problem area"]},
+    {q:"54. Best place to pull over?", a:["3am mall or school after hours.","Busy intersection","Blind curve","Residential"]},
+    {q:"55. Number of areas of responsibility?", a:["7","5","6","8"]},
+    {q:"56. Clear and present threat definition?", a:["Focus point.","Problem area","Gap","Zone"]},
+    {q:"57. Four threat zones?", a:["Crisis, reach, point reflex, target.","Green/yellow/red","Crime zones","Dispatch"]},
+    {q:"58. Crisis zone definition?", a:["Rear bumper to just before driver window.","Front fender","Behind car","Inside car"]},
+    {q:"59. Reach zone definition?", a:["Extends forward past driver window.","Rear only","Same as crisis","None"]},
+    {q:"60. Point reflex zone?", a:["45° fan from window into target zone.","Straight line","Rear only","None"]},
+    {q:"61. Target zone?", a:["Arcs to front fender.","Behind vehicle","Driver seat","None"]},
+    {q:"62. Back seat passengers approach?", a:["Stop just before rear door.","Driver window","Past rear","Front"]},
+    {q:"63. High vs unknown risk distance?", a:["High 25–30 ft, unknown 15–20 ft.","Reversed","Same","None"]},
+    {q:"64. Primary unit officer?", a:["Contact officer controlling stop.","Cover officer","Supervisor","Dispatch"]}
+  ];
+
+/* ===== SHUFFLE ===== */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    let j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* ===== PREP QUESTIONS ===== */
+var questions=rawQuestions.map(function(q){
+  var correct=q.a[0];
+  var opts=shuffle(q.a.slice());
+  return {q:q.q,opts:opts,correct:opts.indexOf(correct)};
+});
+
+/* ===== BUILD QUIZ ===== */
+function buildQuiz(){
+  var quiz=document.getElementById("quiz");
+  quiz.innerHTML="";
+  questions.forEach(function(q,i){
+    var html="<div class='card'><b>"+q.q+"</b>";
+    q.opts.forEach(function(o,j){
+      html+="<div class='option'><input type='radio' name='q"+i+"' value='"+j+"'> "+String.fromCharCode(65+j)+". "+o+"</div>";
+    });
+    html+="</div>";
+    quiz.innerHTML+=html;
+  });
+}
+
+/* ===== GRADE ===== */
+function grade(){
+  var score=0;
+  questions.forEach(function(q,i){
+    var sel=document.querySelector("input[name='q"+i+"']:checked");
+    document.getElementsByName("q"+i).forEach(function(o,j){
+      if(j===q.correct)o.parentElement.classList.add("correct");
+      if(sel && sel.value==j && j!==q.correct)o.parentElement.classList.add("wrong");
+    });
+    if(sel && sel.value==q.correct)score++;
+  });
+  document.getElementById("score").innerText="Score: "+score+" / "+questions.length;
+}
+</script>
+
+</body>
+</html>
